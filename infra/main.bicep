@@ -127,22 +127,6 @@ module deployVm2 'deploy-vm.bicep' = {
   }
 }
 
-module deployEventHub 'event-hub.bicep' = if (skuTier == 'Standard') {
-  name: 'deployEventHub'
-  scope: resourceGroup(rgEventHub.name)
-  params: {
-    primaryRegion: hub1Location
-    secondaryRegion: hub2Location
-    primaryVnetName: hubNetworks.outputs.hub1VNetName
-    primarySubnetName: hubNetworks.outputs.hub1DefaultSubnetName
-    primaryVnetResourceGroupName: rg.name
-    secondaryVnetName: hubNetworks.outputs.hub2VNetName
-    secondarySubnetName: hubNetworks.outputs.hub2DefaultSubnetName
-    secondaryVnetResourceGroupName: rg.name
-    tags: tags
-  }
-}
-
 module deployEventHubPremium 'eventhub-premium.bicep' = if (skuTier == 'Premium') {
   name: 'deployEventHubPremium'
   scope: resourceGroup(rgEventHub.name)

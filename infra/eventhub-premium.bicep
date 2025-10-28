@@ -25,6 +25,9 @@ param secondarySubnetName string = 'private-endpoints'
 ])
 param skuTier string = 'Premium'
 
+@description('The name of the default Event Hub (topic) to create')
+param defaultTopicName string = 'default'
+
 @description('The capacity (throughput units) for the Premium namespace')
 @minValue(1)
 @maxValue(100)
@@ -65,6 +68,15 @@ resource eventHubNamespace 'Microsoft.EventHub/namespaces@2025-05-01-preview' = 
           maxReplicationLagDurationInSeconds: 300
       }
     }
+}
+
+resource eventHub 'Microsoft.EventHub/namespaces/eventhubs@2022-10-01-preview' = {
+  parent: eventHubNamespace
+  name: defaultTopicName
+  properties: {
+    messageRetentionInDays: 1
+    partitionCount: 1
+  }
 }
 
 resource primaryPrivateEndpoint 'Microsoft.Network/privateEndpoints@2023-09-01' = {
