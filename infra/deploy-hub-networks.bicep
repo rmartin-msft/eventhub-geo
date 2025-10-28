@@ -27,7 +27,6 @@ param hub2VNetName string = 'hub2-vnet'
 param tags object = {}
 
 // Hub1 VNet
-@onlyIfNotExists()
 resource hub1VNet 'Microsoft.Network/virtualNetworks@2023-05-01' = {
   name: hub1VNetName
   location: hub1Location  
@@ -57,12 +56,23 @@ resource hub1VNet 'Microsoft.Network/virtualNetworks@2023-05-01' = {
           addressPrefix: '10.1.2.0/24'
         }
       }
+      {
+        name: 'private-endpoints'
+        properties: {
+          addressPrefix: '10.1.3.0/24'
+        }
+      }
+      {
+        name: 'vmsubnet'
+        properties: {
+          addressPrefix: '10.1.4.0/24'
+        }
+      }      
     ]
   }
 }
 
 // Hub2 VNet
-@onlyIfNotExists()
 resource hub2VNet 'Microsoft.Network/virtualNetworks@2023-05-01' = {
   name: hub2VNetName
   location: hub2Location
@@ -92,6 +102,18 @@ resource hub2VNet 'Microsoft.Network/virtualNetworks@2023-05-01' = {
           addressPrefix: '10.2.2.0/24'
         }
       }
+      {
+        name: 'private-endpoints'
+        properties: {
+          addressPrefix: '10.2.3.0/24'
+        }
+      }
+      {
+        name: 'vmsubnet'
+        properties: {
+          addressPrefix: '10.2.4.0/24'
+        }
+      }      
     ]
   }
 }
@@ -227,3 +249,9 @@ output hub1VNetName string = hub1VNet.name
 output hub2VNetName string = hub2VNet.name
 output hub1DefaultSubnetName string = hub1VNet.properties.subnets[2].name
 output hub2DefaultSubnetName string = hub2VNet.properties.subnets[2].name
+
+output hub1PrivateSubnetName string = hub1VNet.properties.subnets[3].name
+output hub2PrivateSubnetName string = hub2VNet.properties.subnets[3].name
+
+output hub1VMSubnetName string = hub1VNet.properties.subnets[4].name
+output hub2VMSubnetName string = hub2VNet.properties.subnets[4].name

@@ -67,7 +67,6 @@ resource eventHubNamespace 'Microsoft.EventHub/namespaces@2025-05-01-preview' = 
     }
 }
 
-@onlyIfNotExists()
 resource primaryPrivateEndpoint 'Microsoft.Network/privateEndpoints@2023-09-01' = {
   name: '${eventHubNamespaceName}-pe-primary'
   location: location
@@ -90,7 +89,6 @@ resource primaryPrivateEndpoint 'Microsoft.Network/privateEndpoints@2023-09-01' 
   }
 }
 
-@onlyIfNotExists()
 resource secondaryPrivateEndpoint 'Microsoft.Network/privateEndpoints@2023-09-01' = {
   name: '${eventHubNamespaceName}-pe-secondary'
   location: secondaryRegion

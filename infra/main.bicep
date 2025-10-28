@@ -103,7 +103,7 @@ module deployVm 'deploy-vm.bicep' = {
   params: {
     vmName: '${abbrs.computeVirtualMachines}${environmentName}'
     vnetName: hubNetworks.outputs.hub1VNetName
-    subnetName: hubNetworks.outputs.hub1DefaultSubnetName
+    subnetName: hubNetworks.outputs.hub1VMSubnetName
     vnetResourceGroupName: rg.name
     adminUsername: 'robert'
     adminPassword: adminPassword // In production, use a secure method to provide passwords.
@@ -118,7 +118,7 @@ module deployVm2 'deploy-vm.bicep' = {
   params: {
     vmName: '${abbrs.computeVirtualMachines}${environmentName}2'
     vnetName: hubNetworks.outputs.hub2VNetName
-    subnetName: hubNetworks.outputs.hub2DefaultSubnetName
+    subnetName: hubNetworks.outputs.hub2VMSubnetName
     vnetResourceGroupName: rg.name
     adminUsername: 'robert'
     adminPassword: adminPassword // In production, use a secure method to provide passwords.
@@ -151,8 +151,8 @@ module deployEventHubPremium 'eventhub-premium.bicep' = if (skuTier == 'Premium'
     secondaryRegion: hub2Location
     primaryVNetId: hubNetworks.outputs.hub1VNetId
     secondaryVNetId: hubNetworks.outputs.hub2VNetId
-    primarySubnetName: hubNetworks.outputs.hub1DefaultSubnetName
-    secondarySubnetName: hubNetworks.outputs.hub2DefaultSubnetName
+    primarySubnetName: hubNetworks.outputs.hub1PrivateSubnetName
+    secondarySubnetName: hubNetworks.outputs.hub2PrivateSubnetName
     tags: tags
     capacity: 2
   }
