@@ -7,6 +7,18 @@ param location string = resourceGroup().location
 @description('The location for the Geo Replica Event Hub namespace')
 param secondaryRegion string = 'ukwest'
 
+@description('The resource ID of the primary VNet')
+param primaryVNetId string
+
+@description('The resource ID of the secondary VNet')
+param secondaryVNetId string
+
+@description('The subnet name for private endpoints in primary VNet')
+param primarySubnetName string = 'private-endpoints'
+
+@description('The subnet name for private endpoints in secondary VNet')
+param secondarySubnetName string = 'private-endpoints'
+
 @description('The SKU tier for the Event Hub namespace')
 @allowed([
     'Premium'
@@ -53,6 +65,52 @@ resource eventHubNamespace 'Microsoft.EventHub/namespaces@2025-05-01-preview' = 
           maxReplicationLagDurationInSeconds: 300
       }
     }
+}
+
+@onlyIfNotExists()
+resource primaryPrivateEndpoint 'Microsoft.Network/privateEndpoints@2023-09-01' = {
+  name: '${eventHubNamespaceName}-pe-primary'
+  location: location
+  tags: tags
+  properties: {
+    subnet: {
+      id: '${primaryVNetId}/subnets/${primarySubnetName}'
+    }
+    privateLinkServiceConnections: [
+      {
+        name: '${eventHubNamespaceName}-pe-primary-connection'
+        properties: {
+          privateLinkServiceId: eventHubNamespace.id
+          groupIds: [
+            'namespace'
+          ]
+        }
+      }
+    ]
+  }
+}
+
+@onlyIfNotExists()
+resource secondaryPrivateEndpoint 'Microsoft.Network/privateEndpoints@2023-09-01' = {
+  name: '${eventHubNamespaceName}-pe-secondary'
+  location: secondaryRegion
+  tags: tags
+  properties: {
+    subnet: {
+      id: '${secondaryVNetId}/subnets/${secondarySubnetName}'
+    }
+    privateLinkServiceConnections: [
+      {
+        name: '${eventHubNamespaceName}-pe-secondary-connection'
+        properties: {
+          privateLinkServiceId: eventHubNamespace.id
+          groupIds: [
+            'namespace'
+          ]
+        }
+      }
+    ]
+  }
 }
 
 output eventHubNamespaceName string = eventHubNamespace.name

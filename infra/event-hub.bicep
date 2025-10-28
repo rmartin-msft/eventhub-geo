@@ -128,6 +128,8 @@ resource eventHubAuthRule 'Microsoft.EventHub/namespaces/eventhubs/authorization
 }
 
 // Outputs
+output hub1VNetId string = primaryVnet.id
+output hub2VNetId string = secondaryVnet.id
 output primaryNamespaceName string = primaryEventHubNamespace.name
 output secondaryNamespaceName string = secondaryEventHubNamespace.name
 output primaryConnectionString string = listKeys(eventHubAuthRule.id, eventHubAuthRule.apiVersion).primaryConnectionString

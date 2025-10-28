@@ -62,20 +62,27 @@ var apiServiceName = 'python-api'
 
 // Organize resources in a resource group (network hub components)
 resource rg 'Microsoft.Resources/resourceGroups@2021-04-01' = {
-  name: !empty(resourceGroupName) ? resourceGroupName : '${abbrs.resourcesResourceGroups}${environmentName}'
+  name: !empty(resourceGroupName) ? resourceGroupName : '${abbrs.resourcesResourceGroups}network-${environmentName}'
   location: location
   tags: tags
 }
 
 // Organize resources in a resource group (VM components)
 resource rgVM1 'Microsoft.Resources/resourceGroups@2021-04-01' = {
-  name: !empty(resourceGroupName) ? resourceGroupName : '${abbrs.resourcesResourceGroups}vm-${environmentName}'
+  name: !empty(resourceGroupName) ? resourceGroupName : '${abbrs.resourcesResourceGroups}vm1-${environmentName}'
+  location: location
+  tags: tags
+}
+
+// Organize resources in a resource group (VM components)
+resource rgVM2 'Microsoft.Resources/resourceGroups@2021-04-01' = {
+  name: !empty(resourceGroupName) ? resourceGroupName : '${abbrs.resourcesResourceGroups}vm2-${environmentName}'
   location: location
   tags: tags
 }
 
 resource rgEventHub 'Microsoft.Resources/resourceGroups@2021-04-01' = {
-  name: !empty(resourceGroupName) ? resourceGroupName : '${abbrs.resourcesResourceGroups}hub-${environmentName}'
+  name: !empty(resourceGroupName) ? resourceGroupName : '${abbrs.resourcesResourceGroups}eventhub-${environmentName}'
   location: location
   tags: tags
 }
@@ -107,7 +114,7 @@ module deployVm 'deploy-vm.bicep' = {
 
 module deployVm2 'deploy-vm.bicep' = {
   name: 'deployVm2'
-  scope: resourceGroup(rgVM1.name)
+  scope: resourceGroup(rgVM2.name)
   params: {
     vmName: '${abbrs.computeVirtualMachines}${environmentName}2'
     vnetName: hubNetworks.outputs.hub2VNetName
@@ -141,6 +148,11 @@ module deployEventHubPremium 'eventhub-premium.bicep' = if (skuTier == 'Premium'
   scope: resourceGroup(rgEventHub.name)
   params: {
     location: hub1Location
+    secondaryRegion: hub2Location
+    primaryVNetId: hubNetworks.outputs.hub1VNetId
+    secondaryVNetId: hubNetworks.outputs.hub2VNetId
+    primarySubnetName: hubNetworks.outputs.hub1DefaultSubnetName
+    secondarySubnetName: hubNetworks.outputs.hub2DefaultSubnetName
     tags: tags
     capacity: 2
   }

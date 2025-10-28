@@ -27,6 +27,7 @@ param hub2VNetName string = 'hub2-vnet'
 param tags object = {}
 
 // Hub1 VNet
+@onlyIfNotExists()
 resource hub1VNet 'Microsoft.Network/virtualNetworks@2023-05-01' = {
   name: hub1VNetName
   location: hub1Location  
@@ -61,6 +62,7 @@ resource hub1VNet 'Microsoft.Network/virtualNetworks@2023-05-01' = {
 }
 
 // Hub2 VNet
+@onlyIfNotExists()
 resource hub2VNet 'Microsoft.Network/virtualNetworks@2023-05-01' = {
   name: hub2VNetName
   location: hub2Location
@@ -158,7 +160,65 @@ resource hub2PrivateDnsZoneLink 'Microsoft.Network/privateDnsZones/virtualNetwor
     }
   }
 }
+// Private DNS Resolver for hub1
+resource hub1PrivateDnsResolver 'Microsoft.Network/dnsResolvers@2022-07-01' = {
+  name: '${hub1VNetName}-dns-resolver'
+  location: hub1Location
+  tags: union(tags, { 'component-type': 'network' })
+  properties: {
+    virtualNetwork: {
+      id: hub1VNet.id
+    }
+  }
+}
 
+// Inbound endpoint for hub1 DNS resolver
+resource hub1InboundEndpoint 'Microsoft.Network/dnsResolvers/inboundEndpoints@2022-07-01' = {
+  name: 'inbound-endpoint'
+  parent: hub1PrivateDnsResolver
+  location: hub1Location
+  tags: union(tags, { 'component-type': 'network' })
+  properties: {
+    ipConfigurations: [
+      {
+        privateIpAllocationMethod: 'Dynamic'
+        subnet: {
+          id: '${hub1VNet.id}/subnets/default'
+        }
+      }
+    ]
+  }
+}
+
+// Private DNS Resolver for hub2
+resource hub2PrivateDnsResolver 'Microsoft.Network/dnsResolvers@2022-07-01' = {
+  name: '${hub2VNetName}-dns-resolver'
+  location: hub2Location
+  tags: union(tags, { 'component-type': 'network' })
+  properties: {
+    virtualNetwork: {
+      id: hub2VNet.id
+    }
+  }
+}
+
+// Inbound endpoint for hub2 DNS resolver
+resource hub2InboundEndpoint 'Microsoft.Network/dnsResolvers/inboundEndpoints@2022-07-01' = {
+  name: 'inbound-endpoint'
+  parent: hub2PrivateDnsResolver
+  location: hub2Location
+  tags: union(tags, { 'component-type': 'network' })
+  properties: {
+    ipConfigurations: [
+      {
+        privateIpAllocationMethod: 'Dynamic'
+        subnet: {
+          id: '${hub2VNet.id}/subnets/default'
+        }
+      }
+    ]
+  }
+}
 
 // Outputs
 output hub1VNetId string = hub1VNet.id
