@@ -25,6 +25,12 @@ param adminPassword string
 @description('Location for hub2 resources')
 param hub2Location string
 
+@description('SKU tier for the Event Hub namespaces')
+@allowed([
+    'Standard'
+    'Premium'
+])
+param skuTier string = 'Premium'
 
 // Optional parameters to override the default azd resource naming conventions.
 // Add the following to main.parameters.json to provide values:
@@ -54,15 +60,22 @@ var resourceToken = toLower(uniqueString(subscription().id, environmentName, loc
 #disable-next-line no-unused-vars
 var apiServiceName = 'python-api'
 
-// Organize resources in a resource group
+// Organize resources in a resource group (network hub components)
 resource rg 'Microsoft.Resources/resourceGroups@2021-04-01' = {
   name: !empty(resourceGroupName) ? resourceGroupName : '${abbrs.resourcesResourceGroups}${environmentName}'
   location: location
   tags: tags
 }
 
+// Organize resources in a resource group (VM components)
 resource rgVM1 'Microsoft.Resources/resourceGroups@2021-04-01' = {
   name: !empty(resourceGroupName) ? resourceGroupName : '${abbrs.resourcesResourceGroups}vm-${environmentName}'
+  location: location
+  tags: tags
+}
+
+resource rgEventHub 'Microsoft.Resources/resourceGroups@2021-04-01' = {
+  name: !empty(resourceGroupName) ? resourceGroupName : '${abbrs.resourcesResourceGroups}hub-${environmentName}'
   location: location
   tags: tags
 }
@@ -104,6 +117,32 @@ module deployVm2 'deploy-vm.bicep' = {
     adminPassword: adminPassword // In production, use a secure method to provide passwords.
     location: hub2Location    
     tags: tags
+  }
+}
+
+module deployEventHub 'event-hub.bicep' = if (skuTier == 'Standard') {
+  name: 'deployEventHub'
+  scope: resourceGroup(rgEventHub.name)
+  params: {
+    primaryRegion: hub1Location
+    secondaryRegion: hub2Location
+    primaryVnetName: hubNetworks.outputs.hub1VNetName
+    primarySubnetName: hubNetworks.outputs.hub1DefaultSubnetName
+    primaryVnetResourceGroupName: rg.name
+    secondaryVnetName: hubNetworks.outputs.hub2VNetName
+    secondarySubnetName: hubNetworks.outputs.hub2DefaultSubnetName
+    secondaryVnetResourceGroupName: rg.name
+    tags: tags
+  }
+}
+
+module deployEventHubPremium 'eventhub-premium.bicep' = if (skuTier == 'Premium') {
+  name: 'deployEventHubPremium'
+  scope: resourceGroup(rgEventHub.name)
+  params: {
+    location: hub1Location
+    tags: tags
+    capacity: 2
   }
 }
 
