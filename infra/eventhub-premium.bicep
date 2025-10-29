@@ -126,3 +126,6 @@ resource secondaryPrivateEndpoint 'Microsoft.Network/privateEndpoints@2023-09-01
 output eventHubNamespaceName string = eventHubNamespace.name
 output eventHubNamespaceId string = eventHubNamespace.id
 output eventHubNamespaceEndpoint string = eventHubNamespace.properties.serviceBusEndpoint
+
+output primaryPrivateEndpointIP string = primaryPrivateEndpoint.properties.customDnsConfigs[0].ipAddresses[0]
+output secondaryPrivateEndpointIP string = secondaryPrivateEndpoint.properties.customDnsConfigs[0].ipAddresses[0]

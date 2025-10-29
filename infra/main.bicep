@@ -142,18 +142,17 @@ module deployEventHubPremium 'eventhub-premium.bicep' = if (skuTier == 'Premium'
   }
 }
 
-// Add resources to be provisioned below.
-// A full example that leverages azd bicep modules can be seen in the todo-python-mongo template:
-// https://github.com/Azure-Samples/todo-python-mongo/tree/main/infra
+module updateHub1Dns 'update-privateendpoints.bicep' = {
+  name: 'updateHub1Dns'
+  scope: resourceGroup(rg.name)
+  params: {
+    privateDnsZoneName: 'privatelink.servicebus.windows.net'
+    recordName: deployEventHubPremium.outputs.eventHubNamespaceName
+    fqdn: '${deployEventHubPremium.outputs.eventHubNamespaceName}.privatelink.servicebus.windows.net'
+    ipAddress: deployEventHubPremium.outputs.primaryPrivateEndpointIP
+  }
+}
 
-
-
-// Add outputs from the deployment here, if needed.
-//
-// This allows the outputs to be referenced by other bicep deployments in the deployment pipeline,
-// or by the local machine as a way to reference created resources in Azure for local development.
-// Secrets should not be added here.
-//
 // Outputs are automatically saved in the local azd environment .env file.
 // To see these outputs, run `azd env get-values`,  or `azd env get-values --output json` for json output.
 output AZURE_LOCATION string = location

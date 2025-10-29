@@ -43,7 +43,7 @@ class Program
             Console.ResetColor();
             Console.WriteLine();
 
-            var key = Console.ReadKey();
+            var key = Console.ReadKey(true);
             if (key.Key == ConsoleKey.Enter)
             {
                 Console.WriteLine("Sending messages...");

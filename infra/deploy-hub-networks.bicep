@@ -54,6 +54,14 @@ resource hub1VNet 'Microsoft.Network/virtualNetworks@2023-05-01' = {
         name: 'default'
         properties: {
           addressPrefix: '10.1.2.0/24'
+          delegations: [
+            {
+              name: 'delegation'
+              properties: {
+                serviceName: 'Microsoft.Network/dnsResolvers'
+              }
+            }
+          ]
         }
       }
       {
@@ -100,6 +108,14 @@ resource hub2VNet 'Microsoft.Network/virtualNetworks@2023-05-01' = {
         name: 'default'
         properties: {
           addressPrefix: '10.2.2.0/24'
+          delegations: [
+            {
+              name: 'delegation'
+              properties: {
+                serviceName: 'Microsoft.Network/dnsResolvers'
+              }
+            }
+          ]
         }
       }
       {
@@ -154,6 +170,44 @@ resource hub1PrivateDnsZone 'Microsoft.Network/privateDnsZones@2020-06-01' = {
   location: 'global'
   tags: union(tags, { 'component-type': 'network' })
 }
+
+
+// Private DNS Zone for hub1
+resource privateLinkPrivateDnsZone 'Microsoft.Network/privateDnsZones@2020-06-01' = {
+  name: 'privatelink.servicebus.windows.net'
+  location: 'global'
+  tags: union(tags, { 'component-type': 'network' })
+}
+
+// Link hub1PrivateDnsZone to hub1 VNet
+resource hub1PrivateLinkDnsZoneLink 'Microsoft.Network/privateDnsZones/virtualNetworkLinks@2020-06-01' = {
+  name: 'hub1-vnet-privatelink'
+  parent: privateLinkPrivateDnsZone
+  location: 'global'
+  tags: union(tags, { 'component-type': 'network' })
+  properties: {
+    registrationEnabled: false
+    virtualNetwork: {
+      id: hub1VNet.id
+    }
+  }
+}
+
+// Link hub1PrivateDnsZone to hub1 VNet
+resource hub2PrivateLinkDnsZoneLink 'Microsoft.Network/privateDnsZones/virtualNetworkLinks@2020-06-01' = {
+  name: 'hub2-vnet-privatelink'
+  parent: privateLinkPrivateDnsZone
+  location: 'global'
+  tags: union(tags, { 'component-type': 'network' })
+  properties: {
+    registrationEnabled: false
+    virtualNetwork: {
+      id: hub2VNet.id
+    }
+  }
+}
+
+
 
 // Link hub1PrivateDnsZone to hub1 VNet
 resource hub1PrivateDnsZoneLink 'Microsoft.Network/privateDnsZones/virtualNetworkLinks@2020-06-01' = {
