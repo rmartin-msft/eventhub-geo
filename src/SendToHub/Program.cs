@@ -23,6 +23,20 @@ class Program
 
         Console.WriteLine($"{eventHubNamespace} {eventHubName} {tenantId}");
 
+                try
+        {
+            Console.Write("[    ] - Connecting to EventHub...");
+            var properties = await consumer.GetEventHubPropertiesAsync();
+            Console.Write($"\e[3GOK\e[1E");
+            Console.WriteLine();
+        }
+        catch (Exception ex)
+        {
+            Console.Write($"\e[2GFAIL");
+            Console.WriteLine();
+            Console.WriteLine($"Error connecting to EventHub: {ex.Message}");
+            return;
+        }
 
         while (true)
         {

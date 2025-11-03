@@ -87,6 +87,12 @@ resource rgEventHub 'Microsoft.Resources/resourceGroups@2021-04-01' = {
   tags: tags
 }
 
+resource rgSharedStorage 'Microsoft.Resources/resourceGroups@2021-04-01' = {
+  name: !empty(resourceGroupName) ? resourceGroupName : '${abbrs.resourcesResourceGroups}deployment-storage-${environmentName}'
+  location: location
+  tags: tags
+}
+
 module hubNetworks 'deploy-hub-networks.bicep' = {
   name: 'deployHubNetworks'
   scope: resourceGroup(rg.name)
@@ -108,6 +114,18 @@ module deployVm 'deploy-vm.bicep' = {
     adminUsername: 'robert'
     adminPassword: adminPassword // In production, use a secure method to provide passwords.
     location: hub1Location    
+    tags: tags
+  }
+}
+
+module sharedStorage 'shared-storage.bicep' = {
+  name: 'sharedStorage'
+  scope: resourceGroup(rgSharedStorage.name)
+  params: {
+    storageAccountName: toLower('stg${resourceToken}')
+    location: location
+    storageAccountSku: 'Standard_LRS'
+    accessTier: 'Hot'
     tags: tags
   }
 }
@@ -157,3 +175,6 @@ module updateHub1Dns 'update-privateendpoints.bicep' = {
 // To see these outputs, run `azd env get-values`,  or `azd env get-values --output json` for json output.
 output AZURE_LOCATION string = location
 output AZURE_TENANT_ID string = tenant().tenantId
+output SHARED_STORAGE_ACCOUNT_NAME string = sharedStorage.outputs.storageAccountName
+output SHARED_STORAGE_PRIMARY_BLOB_ENDPOINT string = sharedStorage.outputs.primaryEndpoints.blob
+output AZURE_RESOURCE_GROUP string = rgSharedStorage.name
