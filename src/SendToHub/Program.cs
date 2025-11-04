@@ -23,20 +23,6 @@ class Program
 
         Console.WriteLine($"{eventHubNamespace} {eventHubName} {tenantId}");
 
-                try
-        {
-            Console.Write("[    ] - Connecting to EventHub...");
-            var properties = await consumer.GetEventHubPropertiesAsync();
-            Console.Write($"\e[3GOK\e[1E");
-            Console.WriteLine();
-        }
-        catch (Exception ex)
-        {
-            Console.Write($"\e[2GFAIL");
-            Console.WriteLine();
-            Console.WriteLine($"Error connecting to EventHub: {ex.Message}");
-            return;
-        }
 
         while (true)
         {
@@ -72,7 +58,7 @@ class Program
     }
     
     static async Task SendMessages(string eventHubNamespace, string eventHubName, string tenantId, int numEvents)
-    {        
+    {
         EventHubProducerClient producer = new EventHubProducerClient(
             $"{eventHubNamespace}.servicebus.windows.net",
             eventHubName,
@@ -82,6 +68,21 @@ class Program
                     TenantId = tenantId
                 }
             ));
+            
+        try
+        {
+            Console.Write("[    ] - Connecting to EventHub...");
+            var properties = await producer.GetEventHubPropertiesAsync();
+            Console.Write($"\e[3GOK\e[1E");
+            Console.WriteLine();
+        }
+        catch (Exception ex)
+        {
+            Console.Write($"\e[2GFAIL");
+            Console.WriteLine();
+            Console.WriteLine($"Error connecting to EventHub: {ex.Message}");
+            return;
+        }            
 
         using EventDataBatch eventBatch = await producer.CreateBatchAsync();
 
