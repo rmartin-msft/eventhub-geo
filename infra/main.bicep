@@ -32,6 +32,11 @@ param hub2Location string
 ])
 param skuTier string = 'Premium'
 
+@description('Admin username for the VMs')
+param adminUsername string 
+
+param clientIPAllowList string[] 
+
 // Optional parameters to override the default azd resource naming conventions.
 // Add the following to main.parameters.json to provide values:
 // "resourceGroupName": {
@@ -87,6 +92,12 @@ resource rgEventHub 'Microsoft.Resources/resourceGroups@2021-04-01' = {
   tags: tags
 }
 
+resource rgSharedStorage 'Microsoft.Resources/resourceGroups@2021-04-01' = {
+  name: !empty(resourceGroupName) ? resourceGroupName : '${abbrs.resourcesResourceGroups}deployment-storage-${environmentName}'
+  location: location
+  tags: tags
+}
+
 module hubNetworks 'deploy-hub-networks.bicep' = {
   name: 'deployHubNetworks'
   scope: resourceGroup(rg.name)
@@ -105,9 +116,26 @@ module deployVm 'deploy-vm.bicep' = {
     vnetName: hubNetworks.outputs.hub1VNetName
     subnetName: hubNetworks.outputs.hub1VMSubnetName
     vnetResourceGroupName: rg.name
-    adminUsername: 'robert'
+    adminUsername: adminUsername
     adminPassword: adminPassword // In production, use a secure method to provide passwords.
     location: hub1Location    
+    tags: tags
+  }
+}
+
+module sharedStorage 'shared-storage.bicep' = {
+  name: 'sharedStorage'
+  scope: resourceGroup(rgSharedStorage.name)
+  params: {
+    storageAccountName: toLower('stg${resourceToken}')
+    location: location
+    storageAccountSku: 'Standard_LRS'
+    accessTier: 'Hot'
+    clientIPAllowList: clientIPAllowList
+    storageAllowAccess: [
+      {networkResourceGroupName: rg.name, subnetName: hubNetworks.outputs.hub1VMSubnetName, vnetName: hubNetworks.outputs.hub1VNetName}
+      {networkResourceGroupName: rg.name, subnetName: hubNetworks.outputs.hub2VMSubnetName, vnetName: hubNetworks.outputs.hub2VNetName}
+    ]
     tags: tags
   }
 }
@@ -120,7 +148,7 @@ module deployVm2 'deploy-vm.bicep' = {
     vnetName: hubNetworks.outputs.hub2VNetName
     subnetName: hubNetworks.outputs.hub2VMSubnetName
     vnetResourceGroupName: rg.name
-    adminUsername: 'robert'
+    adminUsername: adminUsername
     adminPassword: adminPassword // In production, use a secure method to provide passwords.
     location: hub2Location    
     tags: tags
@@ -157,3 +185,6 @@ module updateHub1Dns 'update-privateendpoints.bicep' = {
 // To see these outputs, run `azd env get-values`,  or `azd env get-values --output json` for json output.
 output AZURE_LOCATION string = location
 output AZURE_TENANT_ID string = tenant().tenantId
+output SHARED_STORAGE_ACCOUNT_NAME string = sharedStorage.outputs.storageAccountName
+output SHARED_STORAGE_PRIMARY_BLOB_ENDPOINT string = sharedStorage.outputs.primaryEndpoints.blob
+output AZURE_RESOURCE_GROUP string = rgSharedStorage.name
