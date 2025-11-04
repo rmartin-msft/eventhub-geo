@@ -22,8 +22,6 @@ class Program
         var tenantId = configuration["EventHub:TenantId"] ?? "DefaultValue"; // Example of accessing a configuration value
 
         Console.WriteLine($"{eventHubNamespace} {eventHubName} {tenantId}");
-
-
         while (true)
         {
             ConsoleColor originalColor = Console.ForegroundColor;
@@ -82,7 +80,7 @@ class Program
             Console.WriteLine();
             Console.WriteLine($"Error connecting to EventHub: {ex.Message}");
             return;
-        }            
+        }
 
         using EventDataBatch eventBatch = await producer.CreateBatchAsync();
 
