@@ -74,6 +74,11 @@ resource hub1VNet 'Microsoft.Network/virtualNetworks@2023-05-01' = {
         name: 'vmsubnet'
         properties: {
           addressPrefix: '10.1.4.0/24'
+          serviceEndpoints: [
+            {
+              service: 'Microsoft.Storage'
+            }
+          ]
         }
       }      
     ]
@@ -128,6 +133,11 @@ resource hub2VNet 'Microsoft.Network/virtualNetworks@2023-05-01' = {
         name: 'vmsubnet'
         properties: {
           addressPrefix: '10.2.4.0/24'
+          serviceEndpoints: [
+            {
+              service: 'Microsoft.Storage'
+            }
+          ]
         }
       }      
     ]

@@ -15,6 +15,15 @@ param location string = resourceGroup().location
 ])
 param storageAccountSku string = 'Standard_LRS'
 
+type NetworkAccessRules = {
+  vnetName: string
+  subnetName: string
+  networkResourceGroupName: string
+}
+
+param storageAllowAccess NetworkAccessRules[] = []
+param clientIPAllowList string[] = []
+
 @description('The access tier for the storage account')
 @allowed([
   'Hot'
@@ -41,7 +50,18 @@ resource storageAccount 'Microsoft.Storage/storageAccounts@2023-01-01' = {
     minimumTlsVersion: 'TLS1_2'
     publicNetworkAccess: 'Enabled'
     networkAcls: {
-      defaultAction: 'Allow'
+      defaultAction: 'Deny'
+      bypass: 'AzureServices,Logging,Metrics'
+      ipRules: [for allowIPAccess in clientIPAllowList: {        
+          value: allowIPAccess
+          action: 'Allow'          
+        }
+      ]
+      virtualNetworkRules: [for rule in storageAllowAccess: {
+          id: resourceId(rule.networkResourceGroupName, 'Microsoft.Network/virtualNetworks/subnets', rule.vnetName, rule.subnetName)
+          action: 'Allow'
+        }
+      ]
     }
   }
 }
@@ -52,6 +72,8 @@ resource storageContainer 'Microsoft.Storage/storageAccounts/blobServices/contai
     publicAccess: 'None'
   }  
 }
+
+
 
 @description('The storage account resource')
 output storageAccount object = storageAccount

@@ -32,6 +32,11 @@ param hub2Location string
 ])
 param skuTier string = 'Premium'
 
+@description('Admin username for the VMs')
+param adminUsername string 
+
+param clientIPAllowList string[] 
+
 // Optional parameters to override the default azd resource naming conventions.
 // Add the following to main.parameters.json to provide values:
 // "resourceGroupName": {
@@ -111,7 +116,7 @@ module deployVm 'deploy-vm.bicep' = {
     vnetName: hubNetworks.outputs.hub1VNetName
     subnetName: hubNetworks.outputs.hub1VMSubnetName
     vnetResourceGroupName: rg.name
-    adminUsername: 'robert'
+    adminUsername: adminUsername
     adminPassword: adminPassword // In production, use a secure method to provide passwords.
     location: hub1Location    
     tags: tags
@@ -126,6 +131,11 @@ module sharedStorage 'shared-storage.bicep' = {
     location: location
     storageAccountSku: 'Standard_LRS'
     accessTier: 'Hot'
+    clientIPAllowList: clientIPAllowList
+    storageAllowAccess: [
+      {networkResourceGroupName: rg.name, subnetName: hubNetworks.outputs.hub1VMSubnetName, vnetName: hubNetworks.outputs.hub1VNetName}
+      {networkResourceGroupName: rg.name, subnetName: hubNetworks.outputs.hub2VMSubnetName, vnetName: hubNetworks.outputs.hub2VNetName}
+    ]
     tags: tags
   }
 }
@@ -138,7 +148,7 @@ module deployVm2 'deploy-vm.bicep' = {
     vnetName: hubNetworks.outputs.hub2VNetName
     subnetName: hubNetworks.outputs.hub2VMSubnetName
     vnetResourceGroupName: rg.name
-    adminUsername: 'robert'
+    adminUsername: adminUsername
     adminPassword: adminPassword // In production, use a secure method to provide passwords.
     location: hub2Location    
     tags: tags
