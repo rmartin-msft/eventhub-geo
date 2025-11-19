@@ -98,6 +98,16 @@ resource rgSharedStorage 'Microsoft.Resources/resourceGroups@2021-04-01' = {
   tags: tags
 }
 
+resource rgVnet1 'Microsoft.resources/resourceGroups@2021-04-01' = {
+  name: !empty(resourceGroupName) ? resourceGroupName : '${abbrs.resourcesResourceGroups}vnet1-${environmentName}'
+  location: 'uksouth'
+}
+
+resource rgVnet2 'Microsoft.resources/resourceGroups@2021-04-01' = {
+  name: !empty(resourceGroupName) ? resourceGroupName : '${abbrs.resourcesResourceGroups}vnet1-${environmentName}'
+  location: 'ukwest'
+}
+
 module hubNetworks 'deploy-hub-networks.bicep' = {
   name: 'deployHubNetworks'
   scope: resourceGroup(rg.name)
@@ -170,16 +180,51 @@ module deployEventHubPremium 'eventhub-premium.bicep' = if (skuTier == 'Premium'
   }
 }
 
+module region1PrivateLinkZone 'core/privatelink.servicebus.bicep' = {
+  name: 'createPrivateLinkZone-R1'
+  scope: resourceGroup(rgVnet1.name)
+  params: {
+    vnetName: hubNetworks.outputs.hub1VNetName
+    vnetResourceGroup: rg.name
+  }
+}
+
+module region2PrivateLinkZone 'core/privatelink.servicebus.bicep' = {
+  name: 'createPrivateLinkZone-R2'
+  scope: resourceGroup(rgVnet2.name)
+  params: {
+    vnetName: hubNetworks.outputs.hub2VNetName
+    vnetResourceGroup: rg.name
+  }
+}
+
+
+
 module updateHub1Dns 'update-privateendpoints.bicep' = {
   name: 'updateHub1Dns'
-  scope: resourceGroup(rg.name)
+  scope: resourceGroup(rgVnet1.name)
   params: {
     privateDnsZoneName: 'privatelink.servicebus.windows.net'
     recordName: deployEventHubPremium.outputs.eventHubNamespaceName
-    fqdn: '${deployEventHubPremium.outputs.eventHubNamespaceName}.privatelink.servicebus.windows.net'
+    fqdn: '${deployEventHubPremium.outputs.eventHubNamespaceName}-{hub2Location}.privatelink.servicebus.windows.net'
     ipAddress: deployEventHubPremium.outputs.primaryPrivateEndpointIP
   }
 }
+
+
+module updateHub2Dns 'update-privateendpoints.bicep' = {
+  name: 'updateHub2Dns'
+  scope: resourceGroup(rgVnet2.name)
+  params: {
+    privateDnsZoneName: 'privatelink.servicebus.windows.net'
+    recordName: deployEventHubPremium.outputs.eventHubNamespaceName
+    fqdn: '${deployEventHubPremium.outputs.eventHubNamespaceName}-{hub2Location}.privatelink.servicebus.windows.net'
+    ipAddress: deployEventHubPremium.outputs.primaryPrivateEndpointIP
+  }
+}
+
+
+
 
 // Outputs are automatically saved in the local azd environment .env file.
 // To see these outputs, run `azd env get-values`,  or `azd env get-values --output json` for json output.

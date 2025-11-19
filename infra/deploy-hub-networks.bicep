@@ -182,40 +182,33 @@ resource hub1PrivateDnsZone 'Microsoft.Network/privateDnsZones@2020-06-01' = {
 }
 
 
-// Private DNS Zone for hub1
-resource privateLinkPrivateDnsZone 'Microsoft.Network/privateDnsZones@2020-06-01' = {
-  name: 'privatelink.servicebus.windows.net'
-  location: 'global'
-  tags: union(tags, { 'component-type': 'network' })
-}
+// // Link hub1PrivateDnsZone to hub1 VNet
+// resource hub1PrivateLinkDnsZoneLink 'Microsoft.Network/privateDnsZones/virtualNetworkLinks@2020-06-01' = {
+//   name: 'hub1-vnet-privatelink'
+//   parent: privateLinkPrivateDnsZone
+//   location: 'global'
+//   tags: union(tags, { 'component-type': 'network' })
+//   properties: {
+//     registrationEnabled: false
+//     virtualNetwork: {
+//       id: hub1VNet.id
+//     }
+//   }
+// }
 
-// Link hub1PrivateDnsZone to hub1 VNet
-resource hub1PrivateLinkDnsZoneLink 'Microsoft.Network/privateDnsZones/virtualNetworkLinks@2020-06-01' = {
-  name: 'hub1-vnet-privatelink'
-  parent: privateLinkPrivateDnsZone
-  location: 'global'
-  tags: union(tags, { 'component-type': 'network' })
-  properties: {
-    registrationEnabled: false
-    virtualNetwork: {
-      id: hub1VNet.id
-    }
-  }
-}
-
-// Link hub1PrivateDnsZone to hub1 VNet
-resource hub2PrivateLinkDnsZoneLink 'Microsoft.Network/privateDnsZones/virtualNetworkLinks@2020-06-01' = {
-  name: 'hub2-vnet-privatelink'
-  parent: privateLinkPrivateDnsZone
-  location: 'global'
-  tags: union(tags, { 'component-type': 'network' })
-  properties: {
-    registrationEnabled: false
-    virtualNetwork: {
-      id: hub2VNet.id
-    }
-  }
-}
+// // Link hub1PrivateDnsZone to hub1 VNet
+// resource hub2PrivateLinkDnsZoneLink 'Microsoft.Network/privateDnsZones/virtualNetworkLinks@2020-06-01' = {
+//   name: 'hub2-vnet-privatelink'
+//   parent: privateLinkPrivateDnsZone
+//   location: 'global'
+//   tags: union(tags, { 'component-type': 'network' })
+//   properties: {
+//     registrationEnabled: false
+//     virtualNetwork: {
+//       id: hub2VNet.id
+//     }
+//   }
+// }
 
 
 
@@ -244,65 +237,6 @@ resource hub2PrivateDnsZoneLink 'Microsoft.Network/privateDnsZones/virtualNetwor
     virtualNetwork: {
       id: hub2VNet.id
     }
-  }
-}
-// Private DNS Resolver for hub1
-resource hub1PrivateDnsResolver 'Microsoft.Network/dnsResolvers@2022-07-01' = {
-  name: '${hub1VNetName}-dns-resolver'
-  location: hub1Location
-  tags: union(tags, { 'component-type': 'network' })
-  properties: {
-    virtualNetwork: {
-      id: hub1VNet.id
-    }
-  }
-}
-
-// Inbound endpoint for hub1 DNS resolver
-resource hub1InboundEndpoint 'Microsoft.Network/dnsResolvers/inboundEndpoints@2022-07-01' = {
-  name: 'inbound-endpoint'
-  parent: hub1PrivateDnsResolver
-  location: hub1Location
-  tags: union(tags, { 'component-type': 'network' })
-  properties: {
-    ipConfigurations: [
-      {
-        privateIpAllocationMethod: 'Dynamic'
-        subnet: {
-          id: '${hub1VNet.id}/subnets/default'
-        }
-      }
-    ]
-  }
-}
-
-// Private DNS Resolver for hub2
-resource hub2PrivateDnsResolver 'Microsoft.Network/dnsResolvers@2022-07-01' = {
-  name: '${hub2VNetName}-dns-resolver'
-  location: hub2Location
-  tags: union(tags, { 'component-type': 'network' })
-  properties: {
-    virtualNetwork: {
-      id: hub2VNet.id
-    }
-  }
-}
-
-// Inbound endpoint for hub2 DNS resolver
-resource hub2InboundEndpoint 'Microsoft.Network/dnsResolvers/inboundEndpoints@2022-07-01' = {
-  name: 'inbound-endpoint'
-  parent: hub2PrivateDnsResolver
-  location: hub2Location
-  tags: union(tags, { 'component-type': 'network' })
-  properties: {
-    ipConfigurations: [
-      {
-        privateIpAllocationMethod: 'Dynamic'
-        subnet: {
-          id: '${hub2VNet.id}/subnets/default'
-        }
-      }
-    ]
   }
 }
 
